@@ -1,0 +1,11 @@
+API Key: AIzaSyCSdrWrRaDDoSt4z5-YVFqNw_rz3acVbdI
+
+Auth Domain: advance-mechanix-quiz.firebaseapp.com
+
+Project ID: advance-mechanix-quiz
+
+Storage Bucket: advance-mechanix-quiz.firebasestorage.app
+
+Messaging Sender ID: 64994334986
+
+App ID: 1:64994334986:web:6577454535a1a85359c2f3
