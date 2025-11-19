@@ -15,7 +15,21 @@
       "Bash(git init:*)",
       "Bash(git add:*)",
       "Bash(if exist nul del /f nul)",
-      "Bash(dir /b)"
+      "Bash(dir /b)",
+      "Bash(git pull:*)",
+      "Bash(npx playwright install chromium)",
+      "Bash(npx playwright test)",
+      "Bash(git commit:*)",
+      "Bash(git config:*)",
+      "Bash(git push:*)",
+      "Bash(gh auth:*)",
+      "Bash(gh repo set-default:*)",
+      "Bash(gh repo view:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(npx netlify login)",
+      "Bash(npx netlify deploy:*)",
+      "Bash(npx netlify:*)",
+      "Bash(npx playwright test:*)"
     ],
     "deny": [],
     "ask": []

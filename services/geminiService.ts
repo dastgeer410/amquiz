@@ -2,7 +2,13 @@ import { GoogleGenAI, GenerateContentResponse, Chat, Modality, Type, LiveServerM
 
 // Create a new instance for each call to ensure the latest API key is used,
 // especially for features like Veo that use the aistudio.openSelectKey() dialog.
-const getAiInstance = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getAiInstance = () => {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('Gemini API key is not configured. Please add VITE_GEMINI_API_KEY to your environment variables.');
+  }
+  return new GoogleGenAI({ apiKey });
+};
 
 
 // --- Helper Functions ---
@@ -125,7 +131,8 @@ export const geminiService = {
         
         const downloadLink = operation.response?.generatedVideos?.[0]?.video?.uri;
         if (downloadLink) {
-             const response = await fetch(`${downloadLink}&key=${process.env.API_KEY}`);
+             const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+             const response = await fetch(`${downloadLink}&key=${apiKey}`);
              const blob = await response.blob();
              return URL.createObjectURL(blob);
         }

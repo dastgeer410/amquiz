@@ -1,8 +1,14 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { QuizCategory, QuizQuestion, ComponentData, QuizOption } from "../types";
 
-// The API key is injected by the environment as process.env.API_KEY
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Lazy initialization to avoid crashes when API key is not set
+const getAiInstance = () => {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('Gemini API key is not configured. Please add VITE_GEMINI_API_KEY to your environment variables.');
+  }
+  return new GoogleGenAI({ apiKey });
+};
 
 const responseSchema = {
     type: Type.OBJECT,
@@ -37,10 +43,12 @@ const responseSchema = {
 };
 
 export const validateApiKey = async (): Promise<{ success: boolean, error?: string }> => {
-    if (!process.env.API_KEY) {
-        return { success: false, error: 'API Key is not configured. Please set API_KEY in your deployment environment.' };
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    if (!apiKey) {
+        return { success: false, error: 'API Key is not configured. Please set VITE_GEMINI_API_KEY in your deployment environment.' };
     }
     try {
+        const ai = getAiInstance();
         // A very simple, low-cost prompt to check connectivity and authentication
         const response = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
@@ -71,10 +79,8 @@ export const validateApiKey = async (): Promise<{ success: boolean, error?: stri
 
 
 export const generateQuestions = async (documentText: string, categories: QuizCategory[]): Promise<Omit<QuizQuestion, 'id'>[] | null> => {
-    if (!process.env.API_KEY) {
-        throw new Error("Gemini API_KEY is not configured.");
-    }
-    
+    const ai = getAiInstance();
+
     const categoryNames = categories.map(c => c.name).join(', ');
 
     const prompt = `
@@ -139,14 +145,12 @@ export const generateQuestions = async (documentText: string, categories: QuizCa
 
 
 export const generateQuestionsFromComponents = async (
-  components: ComponentData[], 
-  targetCategories: QuizCategory[], 
+  components: ComponentData[],
+  targetCategories: QuizCategory[],
   numQuestions: number | 'auto'
 ): Promise<Omit<QuizQuestion, 'id'>[] | null> => {
-  if (!process.env.API_KEY) {
-    throw new Error("Gemini API_KEY is not configured.");
-  }
-  
+  const ai = getAiInstance();
+
   const categoryNames = targetCategories.map(c => c.name).join(', ');
 
   const componentsContext = components.map(c => {
@@ -249,9 +253,7 @@ export const getComponentDetailsFromPartNumber = async (partNumber: string, comp
     };
     sources: { uri: string; title: string; }[];
 } | null> => {
-    if (!process.env.API_KEY) {
-        throw new Error("Gemini API_KEY is not configured.");
-    }
+    const ai = getAiInstance();
 
     const prompt = `
         Act as an expert electrical engineering assistant. Your task is to find technical data for an electrical component using a web search.
